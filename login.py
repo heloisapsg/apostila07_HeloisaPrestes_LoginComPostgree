@@ -26,10 +26,23 @@ def existe (usuario):
             #verifica se o resultado é diferente de None, o que indica que o usuário existe na base
             return result != None
         
+def adicionar(usuario, senha):
+    with psycopg.connect(
+        host="localhost",
+        port=5432,
+        dbname="login_e_senha",
+        user="postgres",
+        password="123456"
+    ) as conexao:
+        with conexao.cursor() as cursor:
+            cursor.execute ('INSERT INTO tb_usuario(login, senha) VALUES(%s,%s)', (f'{usuario}',
+            f'{senha}'))
+            return cursor.rowcount >=1
+        
 #definição da função menu
 def menu():
     #texto a ser exibido
-    texto = "0-Fechar Sistema\n1-Login\n2-Logoff\n"
+    texto = "0-Fechar Sistema\n1-Login\n2-Logoff\n3-Adicionar Usuário\nEscolha uma opção: "
     #usuário ainda não existe
     usuario = None
     #capturamos a opção do usuário
@@ -43,13 +56,23 @@ def menu():
             usuario = Usuario (login, senha)
             print ("Usuário OK!!!" if existe(usuario) else "Usuário NOK!!!")
         #se ele digitar 2, configuramos o usuario como "None" novamente
+            op = int (input (texto))
         elif op == 2:
             usuario = None
             print ("Logoff realizado com sucesso")
             op = int (input (texto))
-        else:
-            #se digitar zero, dizemos adeus. Observe que esse else está associado ao while
-            print ("Até mais")
+
+        elif op == 3:
+            usuario = input("Digite o nome do novo login: ")
+            senha = input("Digite a senha do novo usuário: ")
+            resposta = adicionar(usuario, senha)
+            
+            print("Usuario cadastrado com sucesso")
+
+            op = int (input (texto))
+    else:
+        #se digitar zero, dizemos adeus. Observe que esse else está associado ao while
+        print ("Até mais")
 
         
 #chamamos a função menu
